@@ -19,7 +19,7 @@ export const destinations = {
     videoTitle: 'Cinematic Preview · Pesona Pulau Dewata',
     videoDescription:
       'Saksikan cuplikan keindahan tebing Uluwatu, hamparan sawah Ubud, hingga suasana matahari terbenam di pesisir Bali sebelum memulai perjalananmu.',
-    videoUrl: 'https://www.youtube.com/embed/BFS9n4B_2xA?rel=0',
+    videoUrl: '/videos/bali.mp4',
     highlights: [
       { label: 'KODE BANDARA', value: 'DPS · Denpasar' },
       { label: 'DURASI RATA-RATA', value: '1 Jam 50 Menit' },

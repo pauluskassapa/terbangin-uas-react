@@ -439,13 +439,26 @@ function DestinationContent({ destination, user, authLoading }) {
               <p>{destination.videoDescription}</p>
             </div>
             <div className="destination-video-frame">
-              <iframe
-                src={destination.videoUrl}
-                title={destination.videoTitle}
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
+              {/\.(mp4|webm|ogg)(\?.*)?$/i.test(destination.videoUrl) ? (
+                <video
+                  key={destination.videoUrl}
+                  src={destination.videoUrl}
+                  poster={destination.heroImage}
+                  controls
+                  playsInline
+                  preload="metadata"
+                >
+                  Browser Anda tidak mendukung pemutaran video HTML5.
+                </video>
+              ) : (
+                <iframe
+                  src={destination.videoUrl}
+                  title={destination.videoTitle}
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              )}
             </div>
           </div>
         </section>

@@ -47,7 +47,7 @@ function DestinationSpotCard({
             ★ {spot.rating}
           </span>
         </div>
-        <span className="destination-spot-photo-area">📍 {spot.area}</span>
+        <span className="destination-spot-photo-area">📍{spot.area}</span>
       </div>
 
       <div className="destination-spot-interactive-body">
