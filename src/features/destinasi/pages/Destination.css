@@ -64,6 +64,10 @@
   box-shadow: 0 6px 18px rgba(8, 127, 140, 0.22);
 }
 
+.destination-switcher-item.is-all-link {
+  padding: 9px 15px;
+}
+
 .destination-switcher-item.is-saved-link {
   padding: 9px 15px;
   border-color: #fecdd3;

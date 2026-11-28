@@ -241,6 +241,11 @@ function SavedSpotsContent({ user, authLoading }) {
         <div className="page-wrap destination-switcher-inner">
           <span className="destination-switcher-label">JELAJAHI KOTA</span>
           <div className="destination-switcher-list">
+            <Link to="/destinasi" className="destination-switcher-item is-all-link">
+              <span className="destination-switcher-text">
+                <strong>Semua</strong>
+              </span>
+            </Link>
             {destinationList.map((item) => (
               <Link
                 key={item.code}
