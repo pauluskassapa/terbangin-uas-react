@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { supabase } from '../../../lib/supabaseClient.js'
+import { useAuth } from '../../akun/context/useAuth.js'
 import { destinations } from '../data/destinationData.js'
 import './Destination.css'
 import './SavedSpots.css'
@@ -82,22 +83,34 @@ function removeLocalSavedSpot(destinationCode, spotId) {
 }
 
 function SavedSpots() {
-  const [savedRows, setSavedRows] = useState(() => (supabase ? [] : readAllLocalSavedSpots()))
-  const [isLoading, setIsLoading] = useState(Boolean(supabase))
+  const { user, authLoading } = useAuth()
+  return (
+    <SavedSpotsContent
+      key={user?.id || 'guest'}
+      user={user}
+      authLoading={authLoading}
+    />
+  )
+}
+
+function SavedSpotsContent({ user, authLoading }) {
+  const canUseSupabase = Boolean(supabase && user?.id)
+  const [savedRows, setSavedRows] = useState(() => (canUseSupabase ? [] : readAllLocalSavedSpots()))
+  const [isLoading, setIsLoading] = useState(Boolean(canUseSupabase))
   const [selectedCity, setSelectedCity] = useState('ALL')
   const [removingKey, setRemovingKey] = useState(null)
   const [errorMessage, setErrorMessage] = useState('')
 
   useEffect(() => {
-    if (!supabase) return
+    if (authLoading || !canUseSupabase) return undefined
 
     let isCancelled = false
 
     async function fetchAllSavedSpots() {
-      setIsLoading(true)
       const { data, error } = await supabase
         .from('saved_spots')
         .select('id, destination_code, spot_id, spot_name, created_at')
+        .eq('user_id', user.id)
         .order('created_at', { ascending: false })
 
       if (isCancelled) return
@@ -116,7 +129,7 @@ function SavedSpots() {
     return () => {
       isCancelled = true
     }
-  }, [])
+  }, [authLoading, canUseSupabase, user?.id])
 
   const enrichedSpots = useMemo(() => {
     const seen = new Set()
@@ -197,7 +210,7 @@ function SavedSpots() {
     if (removingKey === spot.key) return
     setErrorMessage('')
 
-    if (!supabase) {
+    if (!canUseSupabase) {
       removeLocalSavedSpot(spot.destinationCode, spot.spotId)
       removeSpotFromState(spot.destinationCode, spot.spotId)
       return
@@ -208,6 +221,7 @@ function SavedSpots() {
       const { error } = await supabase
         .from('saved_spots')
         .delete()
+        .eq('user_id', user.id)
         .eq('destination_code', spot.destinationCode)
         .eq('spot_id', spot.spotId)
 
@@ -227,6 +241,11 @@ function SavedSpots() {
         <div className="page-wrap destination-switcher-inner">
           <span className="destination-switcher-label">JELAJAHI KOTA</span>
           <div className="destination-switcher-list">
+            <Link to="/destinasi" className="destination-switcher-item is-all-link">
+              <span className="destination-switcher-text">
+                <strong>Semua</strong>
+              </span>
+            </Link>
             {destinationList.map((item) => (
               <Link
                 key={item.code}

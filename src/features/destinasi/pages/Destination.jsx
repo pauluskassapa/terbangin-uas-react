@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { airports, formatRupiah } from '../../../data/penerbangan.js'
 import { supabase } from '../../../lib/supabaseClient.js'
+import { useAuth } from '../../akun/context/useAuth.js'
 import DestinationSpotCard from '../components/DestinationSpotCard.jsx'
 import { defaultDestinationCode, destinations } from '../data/destinationData.js'
 import './Destination.css'
@@ -40,14 +41,23 @@ function getTodayDate() {
 
 function Destination() {
   const { code } = useParams()
+  const { user, authLoading } = useAuth()
   const activeCode = code && destinations[code.toUpperCase()] ? code.toUpperCase() : defaultDestinationCode
   const destination = destinations[activeCode]
 
-  return <DestinationContent key={activeCode} destination={destination} />
+  return (
+    <DestinationContent
+      key={`${activeCode}:${user?.id || 'guest'}`}
+      destination={destination}
+      user={user}
+      authLoading={authLoading}
+    />
+  )
 }
 
-function DestinationContent({ destination }) {
+function DestinationContent({ destination, user, authLoading }) {
   const navigate = useNavigate()
+  const canUseSupabase = Boolean(supabase && user?.id)
 
   const availableOrigins = useMemo(
     () => airports.filter((airport) => airport.code !== destination.code),
@@ -64,7 +74,7 @@ function DestinationContent({ destination }) {
   const [searchQuery, setSearchQuery] = useState('')
   const [activePhotoIndex, setActivePhotoIndex] = useState(null)
   const [savedSpotIds, setSavedSpotIds] = useState(() =>
-    supabase ? new Set() : readLocalSavedSpots(destination.code)
+    canUseSupabase ? new Set() : readLocalSavedSpots(destination.code)
   )
   const [savingSpotId, setSavingSpotId] = useState(null)
   const [saveError, setSaveError] = useState('')
@@ -97,7 +107,7 @@ function DestinationContent({ destination }) {
   }, [activePhoto])
 
   useEffect(() => {
-    if (!supabase) return
+    if (authLoading || !canUseSupabase) return undefined
 
     let isCancelled = false
 
@@ -105,6 +115,7 @@ function DestinationContent({ destination }) {
       const { data, error } = await supabase
         .from('saved_spots')
         .select('spot_id')
+        .eq('user_id', user.id)
         .eq('destination_code', destination.code)
 
       if (isCancelled) return
@@ -123,7 +134,7 @@ function DestinationContent({ destination }) {
     return () => {
       isCancelled = true
     }
-  }, [destination.code])
+  }, [authLoading, canUseSupabase, destination.code, user?.id])
 
   async function handleToggleSaveSpot(spot) {
     if (savingSpotId === spot.id) return
@@ -131,7 +142,7 @@ function DestinationContent({ destination }) {
     const alreadySaved = savedSpotIds.has(spot.id)
     setSaveError('')
 
-    if (!supabase) {
+    if (!canUseSupabase) {
       setSavedSpotIds((prev) => {
         const next = new Set(prev)
         if (alreadySaved) next.delete(spot.id)
@@ -148,6 +159,7 @@ function DestinationContent({ destination }) {
         const { error } = await supabase
           .from('saved_spots')
           .delete()
+          .eq('user_id', user.id)
           .eq('destination_code', destination.code)
           .eq('spot_id', spot.id)
 
@@ -160,6 +172,7 @@ function DestinationContent({ destination }) {
         })
       } else {
         const { error } = await supabase.from('saved_spots').insert({
+          user_id: user.id,
           destination_code: destination.code,
           spot_id: spot.id,
           spot_name: spot.name,
@@ -229,6 +242,11 @@ function DestinationContent({ destination }) {
         <div className="page-wrap destination-switcher-inner">
           <span className="destination-switcher-label">JELAJAHI KOTA</span>
           <div className="destination-switcher-list">
+            <Link to="/destinasi" className="destination-switcher-item is-all-link">
+              <span className="destination-switcher-text">
+                <strong>Semua</strong>
+              </span>
+            </Link>
             {destinationList.map((item) => {
               const isActive = item.code === destination.code
               return (
@@ -426,13 +444,26 @@ function DestinationContent({ destination }) {
               <p>{destination.videoDescription}</p>
             </div>
             <div className="destination-video-frame">
-              <iframe
-                src={destination.videoUrl}
-                title={destination.videoTitle}
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
+              {/\.(mp4|webm|ogg)(\?.*)?$/i.test(destination.videoUrl) ? (
+                <video
+                  key={destination.videoUrl}
+                  src={destination.videoUrl}
+                  poster={destination.heroImage}
+                  controls
+                  playsInline
+                  preload="metadata"
+                >
+                  Browser Anda tidak mendukung pemutaran video HTML5.
+                </video>
+              ) : (
+                <iframe
+                  src={destination.videoUrl}
+                  title={destination.videoTitle}
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              )}
             </div>
           </div>
         </section>

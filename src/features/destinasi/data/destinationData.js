@@ -19,7 +19,7 @@ export const destinations = {
     videoTitle: 'Cinematic Preview · Pesona Pulau Dewata',
     videoDescription:
       'Saksikan cuplikan keindahan tebing Uluwatu, hamparan sawah Ubud, hingga suasana matahari terbenam di pesisir Bali sebelum memulai perjalananmu.',
-    videoUrl: 'https://www.youtube.com/embed/BFS9n4B_2xA?rel=0',
+    videoUrl: '/videos/bali.mp4',
     highlights: [
       { label: 'KODE BANDARA', value: 'DPS · Denpasar' },
       { label: 'DURASI RATA-RATA', value: '1 Jam 50 Menit' },
@@ -39,7 +39,7 @@ export const destinations = {
         title: 'Tebing Kelingking Beach',
         location: 'Nusa Penida',
         layout: 'normal',
-        image: '/images/destinasi/baliUluwatu.jpg',
+        image: '/images/destinasi/baliNusaPenida.jpg',
       },
       {
         id: 'bali-tanahlot',
@@ -298,7 +298,7 @@ export const destinations = {
     videoTitle: 'Cinematic Preview · Istimewanya Yogyakarta',
     videoDescription:
       'Nikmati suasana hangat Malioboro, kemegahan Candi Prambanan saat senja, hingga pesona alam perbukitan dan pantai selatan Yogyakarta.',
-    videoUrl: 'https://www.youtube.com/embed/1V_4E2G1tJc?rel=0',
+    videoUrl: '/videos/jogja.mp4',
     highlights: [
       { label: 'KODE BANDARA', value: 'YIA · Kulon Progo' },
       { label: 'DURASI RATA-RATA', value: '1 Jam 15 Menit' },
@@ -577,7 +577,7 @@ export const destinations = {
     videoTitle: 'Cinematic Preview · Keajaiban Labuan Bajo',
     videoDescription:
       'Intip panorama ikonik Pulau Padar dari puncak bukit, hamparan pasir merah muda di Pink Beach, hingga petualangan berlayar melintasi perairan Taman Nasional Komodo.',
-    videoUrl: 'https://www.youtube.com/embed/5_4d7613i7A?rel=0',
+    videoUrl: '/videos/LabuanBajo.mp4',
     highlights: [
       { label: 'KODE BANDARA', value: 'LBJ · Manggarai Barat' },
       { label: 'DURASI RATA-RATA', value: '2 Jam 25 Menit' },
@@ -604,7 +604,7 @@ export const destinations = {
         title: 'Perairan Jernih Pulau Kanawa',
         location: 'Selat Komodo',
         layout: 'normal',
-        image: '/images/destinasi/bajoMantaPoint.jpg',
+        image: '/images/destinasi/bajoKanawa.jpg',
       },
       {
         id: 'bajo-phinisi',
@@ -856,7 +856,7 @@ export const destinations = {
     videoTitle: 'Cinematic Preview · Pesona Pulau Lombok',
     videoDescription:
       'Nikmati birunya perairan Gili Trawangan, lekukan pantai pasir merica di Mandalika, hingga gagahnya lanskap pegunungan Sembalun di kaki Gunung Rinjani.',
-    videoUrl: 'https://www.youtube.com/embed/h0b1nS-lN8k?rel=0',
+    videoUrl: '/videos/lombok.mp4',
     highlights: [
       { label: 'KODE BANDARA', value: 'LOP · Lombok Tengah' },
       { label: 'DURASI RATA-RATA', value: '2 Jam 5 Menit' },
